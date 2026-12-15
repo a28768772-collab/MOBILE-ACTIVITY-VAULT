@@ -1,6 +1,5 @@
 package com.mobileactivityvault
 
-import android.app.Activity
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
@@ -9,11 +8,12 @@ import android.database.Cursor
 import android.provider.OpenableColumns
 import android.view.Gravity
 import android.widget.*
+import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import java.io.File
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
 
     private lateinit var status: TextView
     private lateinit var fileList: TextView
@@ -22,7 +22,7 @@ class MainActivity : Activity() {
     private val picker =
         registerForActivityResult(
             ActivityResultContracts.OpenMultipleDocuments()
-        ) { uris ->
+        ) { uris: List<Uri> ->
             saveFiles(uris)
         }
 
@@ -162,7 +162,7 @@ class MainActivity : Activity() {
             "No backup files yet."
         } else {
             files.joinToString("\n\n") {
-                "📁 ${it.name}\n" +
+                "FILE: ${it.name}\n" +
                 String.format("%.2f MB", it.length() / 1048576.0)
             }
         }
@@ -195,6 +195,7 @@ class MainActivity : Activity() {
                     Intent.EXTRA_STREAM, uris
                 )
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
                 clipData = ClipData.newUri(
                     contentResolver,
                     "Backup files",
